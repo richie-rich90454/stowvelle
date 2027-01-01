@@ -41,6 +41,6 @@ For the optional browser test install Playwright with `npm install --no-save pla
 | `src/software.js` | CPU triangle rasterizer with a depth buffer for browsers without WebGL 2 |
 | `src/main.js` | Planner, dialogs, history, local storage, export and import |
 | `src/document.html`, `src/icons.js`, `src/theme.css` | Responsive interface and artwork |
-| `build.mjs` | Single-file bundle with third-party notices |
+| `vite.config.js` | Single-file Vite bundle with third-party notices |
 
 Three.js is distributed under the MIT license. Noto Sans is distributed under the SIL Open Font License. The complete notices are included in the built HTML.
