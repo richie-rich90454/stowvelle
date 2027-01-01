@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+        <meta name="theme-color" content="#f5f7fa" />
+        <title>Stowvelle · 3D packing planner</title>
+        <meta
+            name="description"
+            content="See how your gear fits, keep essentials within reach and pack one item at a time. Plan with real measurements in an interactive 3D suitcase."
+        />
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232952f4'/%3E%3Cpath d='m6 14 14-8 14 8-14 8zm0 11 6-3.5 8 4.5 8-4.5 6 3.5-14 8z' fill='white'/%3E%3C/svg%3E"
+        />
+        <style>
+            /*STYLE*/
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="brand">
+                <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+                    <path
+                        fill="#294bfb"
+                        d="M2.7 10.3 18.2 1.8q1.8-1 3.6 0L37.2 10q1.45.95 0 1.9l-7 3.9-10.1-5.4-8 4.4z"
+                    />
+                    <path
+                        fill="#1634cb"
+                        d="M2 11.5q0-.87.75-1.24l9.4 4.44 24.7 13.1q1 .58 1 1.38v.3L28 34.3 3.3 21Q2 20.3 2 19z"
+                    />
+                    <path
+                        fill="#375eff"
+                        d="M37.85 29.25 21.5 38.2q-1.6.85-3.3 0L2.8 29.9q-1.6-.89 0-1.8l6.87-3.9 10.4 5.53 8.25-4.56zm0-18.5v9.15q0 1.4-1.23 2.02l-5.3 2.93-9.6-5.1z"
+                    />
+                </svg>
+                <span>Stowvelle</span>
+            </div>
+            <span class="sep brand-sep"></span>
+            <button class="trip" data-action="plans">
+                <i data-i="folder"></i>
+                <span id="planName"></span>
+                <i data-i="chevron"></i>
+            </button>
+            <div class="spacer"></div>
+            <div class="save" id="save">
+                <i data-i="checked"></i>
+                <span>Saved locally</span>
+            </div>
+            <span class="sep saved-sep"></span>
+            <button class="icon undo" data-action="undo" title="Undo (Ctrl Z)" aria-label="Undo">
+                <i data-i="undo"></i>
+            </button>
+            <button
+                class="icon redo"
+                data-action="redo"
+                title="Redo (Ctrl Shift Z)"
+                aria-label="Redo"
+            >
+                <i data-i="redo"></i>
+            </button>
+            <span class="sep tool-sep"></span>
+            <button
+                class="icon help"
+                data-action="help"
+                aria-label="How to use Stowvelle"
+                title="How to use Stowvelle"
+            >
+                <i data-i="help"></i>
+            </button>
+            <button class="secondary export" data-action="export">
+                <i data-i="export"></i>
+                <span>Export</span>
+            </button>
+        </header>
+        <div id="space">
+            <main id="workspace">
+                <div id="viewport"><div id="beacon" hidden></div></div>
+                <div class="workspace-head">
+                    <div class="case-info">
+                        <button
+                            class="case-title"
+                            data-action="bag"
+                            title="Change bag or measurements"
+                        >
+                            <span id="caseName"></span>
+                            <i data-i="pen"></i>
+                        </button>
+                        <button class="case-size" data-action="bag" id="caseSize"></button>
+                    </div>
+                    <div class="modes floating" role="group" aria-label="View mode">
+                        <button
+                            data-action="mode"
+                            data-id="packed"
+                            title="3D view (1)"
+                            aria-label="3D view"
+                        >
+                            <i data-i="box"></i>
+                            <span>3D view</span>
+                        </button>
+                        <button
+                            data-action="mode"
+                            data-id="top"
+                            title="Top view (2)"
+                            aria-label="Top view"
+                        >
+                            <i data-i="top"></i>
+                            <span>Top</span>
+                        </button>
+                        <button
+                            data-action="mode"
+                            data-id="apart"
+                            title="Exploded view (3)"
+                            aria-label="Exploded view"
+                        >
+                            <i data-i="layers"></i>
+                            <span>Exploded</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="viewerNote" hidden></div>
+                <div id="focusCard" hidden></div>
+                <div class="view-tools">
+                    <div class="hint">
+                        <i data-i="orbit"></i>
+                        <span>Drag to rotate</span>
+                    </div>
+                    <div class="zoom floating">
+                        <button data-action="out" aria-label="Zoom out" title="Zoom out">
+                            <i data-i="minus"></i>
+                        </button>
+                        <button
+                            id="percent"
+                            data-action="normal"
+                            title="Reset zoom"
+                            aria-label="Reset zoom"
+                        >
+                            100%
+                        </button>
+                        <button data-action="in" aria-label="Zoom in" title="Zoom in">
+                            <i data-i="plus"></i>
+                        </button>
+                        <span class="sep"></span>
+                        <button data-action="reset" aria-label="Reset view" title="Reset view (R)">
+                            <i data-i="rotate"></i>
+                        </button>
+                    </div>
+                    <div class="rightTools">
+                        <button
+                            class="find floating"
+                            data-action="room"
+                            aria-label="Find room"
+                            title="Find room without moving anything"
+                        >
+                            <i data-i="room"></i>
+                            <span>Find room</span>
+                        </button>
+                        <button
+                            class="expand floating"
+                            data-action="expand"
+                            title="Expand workspace (F)"
+                            aria-label="Expand workspace"
+                        >
+                            <i data-i="expand"></i>
+                        </button>
+                    </div>
+                </div>
+            </main>
+            <aside id="panel" aria-label="Packing planner"></aside>
+        </div>
+        <dialog id="dialog"></dialog>
+        <input type="file" id="import" accept="application/json,.json" hidden />
+        <div id="toast" role="status" hidden></div>
+        <div id="printing"></div>
+        <script>
+            /*CODE*/
+        </script>
+        <!--LICENSE-->
+    </body>
+</html>

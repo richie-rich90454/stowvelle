@@ -1,0 +1,21 @@
+{
+    "name": "stowvelle",
+    "version": "1.0.0",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "build": "node build.mjs",
+        "test": "node --test tests/packing.test.mjs",
+        "qa": "node tests/browser.cjs",
+        "format": "oxfmt",
+        "format:check": "oxfmt --check"
+    },
+    "dependencies": {
+        "@fontsource-variable/noto-sans": "^6.0.2",
+        "three": "^0.188.0"
+    },
+    "devDependencies": {
+        "esbuild": "0.28.2",
+        "oxfmt": "^0.85.0"
+    }
+}
