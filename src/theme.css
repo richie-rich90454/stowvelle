@@ -1,6 +1,7 @@
 @font-face {
     font-family: Stow;
-    src: url(data:font/woff2;base64,FONTSRC) format("woff2");
+    src: url("../node_modules/@fontsource-variable/noto-sans/files/noto-sans-latin-wght-normal.woff2")
+        format("woff2");
     font-weight: 100 900;
     font-display: swap;
 }
