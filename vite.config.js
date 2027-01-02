@@ -2,20 +2,27 @@ import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 
-const notices = () => ({
-    name: "stowvelle-notices",
-    transformIndexHtml(html) {
-        const text = ["three", "@fontsource-variable/noto-sans"]
-            .map((name) => readFileSync(`node_modules/${name}/LICENSE`, "utf8"))
-            .join("\n")
-            .replaceAll("--", "—");
-        return html.replace("<!--LICENSE-->", `<!--\n${text}\n-->`);
-    },
-});
+function escapeHtmlCommentClose(text) {
+    return text.replaceAll("-->", "-- >");
+}
+
+function embeddedLicenseNotices() {
+    return {
+        name: "stowvelle-embedded-license-notices",
+        transformIndexHtml(html) {
+            const thirdPartyLicenses = ["three", "@fontsource-variable/noto-sans"].map(
+                (packageName) => readFileSync(`node_modules/${packageName}/LICENSE`, "utf8"),
+            );
+            const allNotices = [readFileSync("LICENSE", "utf8"), ...thirdPartyLicenses];
+            const comment = `<!--\n${allNotices.map(escapeHtmlCommentClose).join("\n")}\n-->`;
+            return html.replace("<!--LICENSE-->", () => comment);
+        },
+    };
+}
 
 export default defineConfig({
     plugins: [
-        notices(),
+        embeddedLicenseNotices(),
         viteSingleFile({ removeViteModuleLoader: true, outputFileName: "index.html" }),
     ],
     build: {

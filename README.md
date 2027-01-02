@@ -43,4 +43,4 @@ For the optional browser test install Playwright with `npm install --no-save pla
 | `src/document.html`, `src/icons.js`, `src/theme.css` | Responsive interface and artwork |
 | `vite.config.js` | Single-file Vite bundle with third-party notices |
 
-Three.js is distributed under the MIT license. Noto Sans is distributed under the SIL Open Font License. The complete notices are included in the built HTML.
+Stowvelle is copyright 2027 richie-rich90454 and distributed under the Apache License 2.0; see `LICENSE`. Three.js is distributed under the MIT license and Noto Sans under the SIL Open Font License. The complete notices are included in the built HTML.
