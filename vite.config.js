@@ -20,8 +20,26 @@ function embeddedLicenseNotices() {
     };
 }
 
+function devServerEntry() {
+    return {
+        name: "stowvelle-dev-server-entry",
+        configureServer(server) {
+            server.middlewares.use((request, response, next) => {
+                if (request.url === "/") {
+                    response.statusCode = 302;
+                    response.setHeader("Location", "/src/document.html");
+                    response.end();
+                    return;
+                }
+                next();
+            });
+        },
+    };
+}
+
 export default defineConfig({
     plugins: [
+        devServerEntry(),
         embeddedLicenseNotices(),
         viteSingleFile({ removeViteModuleLoader: true, outputFileName: "index.html" }),
     ],
