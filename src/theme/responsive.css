@@ -1,0 +1,403 @@
+@media (min-width: 1600px) {
+    .row {
+        min-height: 87px;
+    }
+    .row-main {
+        gap: 15px;
+    }
+    .preview {
+        width: 57px;
+        height: 57px;
+    }
+    .desc strong {
+        font-size: 16px;
+    }
+}
+@media (max-width: 1200px) {
+    :root {
+        --side: 363px;
+        --pad: 19px;
+        --head: 68px;
+    }
+    .workspace-head,
+    .view-tools {
+        left: 24px;
+        right: 24px;
+    }
+    .row {
+        gap: 7px;
+        min-height: 74px;
+    }
+    .row-main {
+        gap: 10px;
+    }
+    .preview {
+        height: 47px;
+        width: 47px;
+    }
+    .modes button {
+        padding: 0 10px;
+    }
+    .metrics {
+        gap: 19px;
+    }
+    .desc small {
+        font-size: 12px;
+    }
+    .case-title span {
+        max-width: 19vw;
+    }
+}
+@media (max-width: 1000px) {
+    :root {
+        --side: 343px;
+    }
+    .hint span,
+    .modes span {
+        display: none;
+    }
+    .modes button {
+        width: 42px;
+    }
+    .trip {
+        gap: 7px;
+    }
+    .saved-sep,
+    .save {
+        display: none;
+    }
+    .case-title span {
+        max-width: 26vw;
+    }
+    .row-more {
+        width: 23px;
+    }
+    .desc strong {
+        font-size: 14px;
+    }
+    .row {
+        gap: 6px;
+    }
+    .panel-head h2 {
+        font-size: 21px;
+    }
+    .metric-title {
+        font-size: 13px;
+    }
+    .amount b {
+        font-size: 18px;
+    }
+    .amount {
+        font-size: 12px;
+    }
+    .sep {
+        margin: 0 9px;
+    }
+}
+@media (max-height: 770px) and (min-width: 761px) {
+    :root {
+        --head: 62px;
+    }
+    .workspace-head {
+        top: 21px;
+    }
+    .view-tools {
+        bottom: 18px;
+    }
+    #viewport {
+        inset: 44px 0 31px;
+    }
+    .panel-head {
+        padding-top: 17px;
+    }
+    .metrics {
+        padding-top: 14px;
+        padding-bottom: 16px;
+    }
+    .amount {
+        margin: 3px 0 7px;
+    }
+    .row {
+        min-height: 67px;
+    }
+    .row-main {
+        padding: 7px 0;
+    }
+    .preview {
+        height: 45px;
+        width: 45px;
+    }
+    .panel-foot {
+        padding-top: 12px;
+        padding-bottom: 14px;
+    }
+    .panel-foot .primary {
+        height: 44px;
+    }
+    .step {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+}
+@media (max-width: 760px) {
+    :root {
+        --head: 58px;
+        --pad: 18px;
+    }
+    header {
+        padding: 0 15px;
+        gap: 1px;
+    }
+    .brand {
+        gap: 6px;
+        font-size: 21px;
+        letter-spacing: -1px;
+    }
+    .brand svg {
+        width: 29px;
+    }
+    .trip {
+        font-size: 14px;
+        gap: 5px;
+    }
+    .trip span {
+        max-width: 31vw;
+    }
+    .trip svg:first-child,
+    .tool-sep,
+    .redo,
+    .help,
+    .export span {
+        display: none;
+    }
+    .brand-sep {
+        margin: 0 11px;
+        height: 21px;
+    }
+    .export {
+        padding: 0;
+        width: 34px;
+        height: 34px;
+        margin-left: 4px;
+    }
+    .icon {
+        width: 33px;
+    }
+    .icon svg {
+        width: 18px;
+    }
+    #space {
+        flex-direction: column;
+    }
+    #workspace {
+        height: 44%;
+        min-height: min(300px, 46%);
+        flex-shrink: 0;
+        flex-grow: 0;
+        flex-basis: auto;
+    }
+    #viewport {
+        inset: 33px 0 30px;
+    }
+    #panel {
+        width: 100%;
+        flex: 1;
+        border-left: none;
+        border-top: 1px solid var(--line);
+    }
+    .workspace-head {
+        top: 15px;
+        left: 17px;
+        right: 15px;
+    }
+    .case-title {
+        font-size: 21px;
+        gap: 7px;
+    }
+    .case-title span {
+        max-width: 47vw;
+    }
+    .case-title svg {
+        width: 15px;
+    }
+    .case-size {
+        font-size: 12px;
+        margin-top: 3px;
+    }
+    .modes {
+        padding: 3px;
+        border-radius: 11px;
+    }
+    .modes button {
+        height: 30px;
+        width: 35px;
+    }
+    .hint {
+        opacity: 0;
+    }
+    .view-tools {
+        bottom: 12px;
+        height: 36px;
+        left: 15px;
+        right: 15px;
+    }
+    .zoom {
+        padding: 1px 3px;
+        left: 0;
+        transform: none;
+        border-radius: 10px;
+    }
+    .zoom button {
+        height: 32px;
+        width: 32px;
+    }
+    .zoom button svg {
+        width: 16px;
+    }
+    .zoom .sep {
+        height: 15px;
+        margin: 0 3px;
+    }
+    .expand {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+    }
+    .expand svg {
+        width: 18px;
+    }
+    #percent {
+        font-size: 13px;
+        min-width: 44px;
+    }
+    .panel-head {
+        padding-top: 14px;
+    }
+    .panel-head h2 {
+        font-size: 20px;
+        gap: 8px;
+    }
+    .add {
+        height: 33px;
+        font-size: 14px;
+    }
+    .metrics {
+        padding-top: 11px;
+        padding-bottom: 14px;
+        gap: 17px;
+    }
+    .metric-title {
+        gap: 5px;
+        font-size: 13px;
+    }
+    .metric-title svg {
+        width: 15px;
+    }
+    .amount {
+        margin: 3px 0 7px;
+        gap: 4px;
+        line-height: 1.1;
+    }
+    .amount b {
+        font-size: 17px;
+    }
+    .track {
+        height: 5px;
+    }
+    .row {
+        min-height: 66px;
+        gap: 11px;
+    }
+    .row-main {
+        gap: 12px;
+        padding: 7px 0;
+    }
+    .preview {
+        width: 45px;
+        height: 45px;
+    }
+    .row-more {
+        width: 28px;
+    }
+    .desc strong {
+        font-size: 15px;
+    }
+    .qty {
+        min-width: 82px;
+    }
+    .panel-foot {
+        padding: 11px var(--pad) calc(12px + env(safe-area-inset-bottom));
+    }
+    .panel-foot .primary,
+    .panel-foot .secondary {
+        height: 43px;
+        font-size: 15px;
+    }
+    #focusCard {
+        bottom: 55px;
+        gap: 6px;
+        padding: 9px;
+        width: calc(100% - 28px);
+    }
+    #focusCard .desc {
+        min-width: 0;
+    }
+    #focusCard .preview {
+        display: none;
+    }
+    #focusCard .secondary {
+        font-size: 12px;
+        gap: 5px;
+        padding: 0 9px;
+    }
+    #viewerNote {
+        top: 58px;
+        font-size: 12px;
+    }
+    .dhead,
+    .dfoot {
+        padding: 16px 18px;
+    }
+    .dhead {
+        padding-bottom: 7px;
+    }
+    .dbody {
+        padding: 7px 18px 20px;
+    }
+    .dhead h2 {
+        font-size: 21px;
+    }
+    .choice {
+        padding: 9px 5px;
+    }
+    .catalog {
+        gap: 4px;
+    }
+    .catalog .choice {
+        padding: 7px 2px;
+        gap: 5px;
+    }
+    .catalog .preview {
+        width: 34px;
+        height: 34px;
+    }
+    .catalog .desc strong {
+        font-size: 13px;
+    }
+    .cat button {
+        padding: 7px 9px;
+        font-size: 13px;
+    }
+    .step {
+        padding: 12px var(--pad);
+    }
+    .step h3 {
+        font-size: 18px;
+    }
+    .step p {
+        margin-top: 6px;
+    }
+    .step .track {
+        margin: 6px 0 9px;
+    }
+}

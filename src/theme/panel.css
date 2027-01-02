@@ -1,0 +1,239 @@
+@keyframes pop {
+    from {
+        opacity: 0;
+        transform: scale(0.98) translateY(8px);
+    }
+}
+dialog::backdrop {
+    background: rgba(19, 29, 52, 0.31);
+    backdrop-filter: blur(5px);
+}
+.dhead,
+.dfoot {
+    display: flex;
+    align-items: center;
+    padding: 19px 25px;
+    background: white;
+    position: sticky;
+    z-index: 2;
+}
+.dhead {
+    top: 0;
+    justify-content: space-between;
+    padding-bottom: 11px;
+}
+.dhead .icon {
+    margin-right: -6px;
+}
+.dfoot {
+    bottom: 0;
+    border-top: 1px solid var(--line);
+    justify-content: flex-end;
+    gap: 9px;
+}
+.dbody {
+    padding: 9px 25px 24px;
+}
+.dbody p,
+.dbody li {
+    font-size: 14px;
+    color: #59647a;
+    line-height: 1.6;
+}
+.dbody p + p,
+.dbody h3:not(:first-child) {
+    margin-top: 15px;
+}
+.dbody h3 + p {
+    margin-top: 4px;
+}
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 580;
+    margin-bottom: 16px;
+    flex: 1;
+    min-width: 0;
+}
+.field input,
+.field select,
+.search {
+    width: 100%;
+    padding: 0 11px;
+    background: white;
+    border: 1px solid #dce1ea;
+    border-radius: 9px;
+    height: 43px;
+    font-size: 15px;
+    font-weight: 480;
+}
+.field select {
+    appearance: none;
+    padding-right: 30px;
+    background:
+        linear-gradient(45deg, transparent 49%, #536074 51%) right 17px center/5px 5px no-repeat,
+        linear-gradient(135deg, #536074 51%, transparent 49%) right 12px center/5px 5px no-repeat;
+}
+.fields {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+.fields .field {
+    margin-bottom: 14px;
+}
+.fields .swatch {
+    flex: 0 0 62px;
+}
+input[type="color"] {
+    padding: 4px;
+}
+.check {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 39px;
+    font-size: 14px;
+    font-weight: 510;
+}
+.check input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--blue);
+    flex-shrink: 0;
+}
+.fit {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-top: 13px;
+    padding: 12px 14px;
+    background: #eaf8f3;
+    color: #176956;
+    border-radius: 10px;
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+}
+.fit svg {
+    margin-top: 2px;
+}
+.fit.bad {
+    background: #fff1df;
+    color: #98440c;
+}
+.text-danger {
+    color: #b6353f;
+    font-weight: 520;
+    font-size: 14px;
+}
+.choice {
+    padding: 12px 10px;
+    gap: 14px;
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+    min-height: 60px;
+    border-radius: 12px;
+    flex-shrink: 1;
+}
+.choice:hover,
+.choice.active {
+    background: #f3f6fd;
+}
+.choice .desc small {
+    white-space: normal;
+}
+.choice .desc strong {
+    overflow-wrap: anywhere;
+}
+.choice > .glyph {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: #eef2ff;
+    color: var(--blue);
+    flex-shrink: 0;
+}
+.glyph.warn {
+    background: #fff1df;
+    color: #98440c;
+}
+.rule {
+    border-bottom: 1px solid var(--line);
+    margin: 14px 0;
+}
+.cat {
+    display: flex;
+    gap: 6px;
+    margin: 14px 0 11px;
+    flex-wrap: wrap;
+}
+.cat button {
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 14px;
+    font-weight: 550;
+    background: #f4f6fa;
+}
+.cat button.active {
+    color: var(--blue);
+    background: var(--weak);
+}
+.catalog {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    max-height: min(420px, 46dvh);
+    overflow: auto;
+    scrollbar-width: thin;
+}
+.catalog .choice {
+    gap: 9px;
+    padding: 8px;
+}
+.catalog .preview {
+    width: 44px;
+    height: 44px;
+}
+.catalog .desc strong {
+    font-size: 14px;
+}
+.catalog .desc small {
+    font-size: 12px;
+    white-space: nowrap;
+}
+.search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.search input {
+    border: 0;
+    flex: 1;
+    padding: 0;
+    outline: 0;
+}
+.search:focus-within {
+    border-color: #7493ff;
+}
+#toast {
+    position: fixed;
+    z-index: 5;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    font-weight: 520;
+    max-width: 90%;
+    background: #1f283c;
+    color: white;
+    padding: 13px 22px;
+    box-shadow: 0 3px 16px #16254421;
+    border-radius: 13px;
+    pointer-events: none;
+}
