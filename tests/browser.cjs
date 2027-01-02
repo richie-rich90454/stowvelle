@@ -3,207 +3,225 @@ const { chromium } = require("playwright");
 const { resolve } = require("node:path");
 const { pathToFileURL } = require("node:url");
 const fs = require("node:fs");
-const dir = resolve(".temp", process.env.CPU ? "cpu" : "gpu");
-fs.mkdirSync(dir, { recursive: true });
-const file = pathToFileURL(resolve(process.env.APP_HTML || "dist/index.html")).href;
+const captureDirectory = resolve(".temp", process.env.CPU ? "cpu" : "gpu");
+fs.mkdirSync(captureDirectory, { recursive: true });
+const appHtml = pathToFileURL(resolve(process.env.APP_HTML || "dist/index.html")).href;
 (async () => {
     const browser = await chromium.launch({
         channel: process.env.CHANNEL || "chrome",
         headless: true,
         args: process.env.CPU ? ["--disable-webgl"] : ["--enable-unsafe-swiftshader"],
     });
-    const errors = [];
-    const p = await browser.newPage({
+    const pageErrors = [];
+    const page = await browser.newPage({
         viewport: { width: 1280, height: 760 },
         acceptDownloads: true,
     });
-    p.setDefaultTimeout(9000);
-    p.on("pageerror", (e) => {
-        errors.push(e.message);
-        console.error(e);
+    page.setDefaultTimeout(9000);
+    page.on("pageerror", (error) => {
+        pageErrors.push(error.message);
+        console.error(error);
     });
-    p.on("console", (m) => {
-        if (m.type() === "error") {
-            errors.push(m.text());
-            console.log("JS error", m.text().slice(0, 500));
+    page.on("console", (message) => {
+        if (message.type() === "error") {
+            pageErrors.push(message.text());
+            console.log("JS error", message.text().slice(0, 500));
         }
     });
-    const loc = (s) => p.locator(s);
-    const action = (id, key) =>
-        loc('[data-action="' + id + '"]' + (key !== undefined ? '[data-id="' + key + '"]' : ""));
-    const click = (id, key) => action(id, key).first().click();
-    const txt = (s) => loc(s).first().innerText();
-    const check = async (s, re) => assert.match(await txt(s), re);
-    const shot = async (id) => {
-        await p.waitForTimeout(640);
-        await p.screenshot({ path: resolve(dir, id + ".png") });
+    const locator = (selector) => page.locator(selector);
+    const actionLocator = (actionName, dataId) =>
+        locator(
+            '[data-action="' +
+                actionName +
+                '"]' +
+                (dataId !== undefined ? '[data-id="' + dataId + '"]' : ""),
+        );
+    const clickAction = (actionName, dataId) => actionLocator(actionName, dataId).first().click();
+    const readText = (selector) => locator(selector).first().innerText();
+    const checkText = async (selector, pattern) => assert.match(await readText(selector), pattern);
+    const capture = async (name) => {
+        await page.waitForTimeout(640);
+        await page.screenshot({ path: resolve(captureDirectory, name + ".png") });
     };
-    const field = async (name, v) => loc('dialog [name="' + name + '"]').fill(v);
-    const submit = () => loc("dialog [type=submit]").click();
+    const fillField = async (fieldName, value) =>
+        locator('dialog [name="' + fieldName + '"]').fill(value);
+    const submitForm = () => locator("dialog [type=submit]").click();
     try {
-        const external = [];
-        p.on("request", (req) => {
-            if (/^https?:/.test(req.url())) external.push(req.url());
+        const externalRequests = [];
+        page.on("request", (request) => {
+            if (/^https?:/.test(request.url())) externalRequests.push(request.url());
         });
-        await p.goto(file);
-        await p.waitForSelector(".row");
-        await shot("laptop");
-        assert.equal(await loc("#viewport canvas").count(), 1);
+        await page.goto(appHtml);
+        await page.waitForSelector(".row");
+        await capture("laptop");
+        assert.equal(await locator("#viewport canvas").count(), 1);
         assert.equal(
-            await loc("#viewport canvas").getAttribute("data-renderer"),
+            await locator("#viewport canvas").getAttribute("data-renderer"),
             process.env.CPU ? "software" : "webgl",
         );
-        if (process.env.CPU) await shot("software");
-        await check(".counter", /^12$/);
-        await click("room");
-        await check(".room-info", /31 × 18 × 3 cm/);
-        await shot("finder");
-        await click("gap");
-        await click("measure");
-        await field("w", "65");
-        await check("#fit", /No clear/);
-        await field("w", "8");
-        await submit();
-        await click("place");
-        await check(".counter", /13/);
-        await click("undo");
-        await click("room");
-        await click("try", "tablet");
-        await click("place");
-        await check(".counter", /13/);
-        await click("undo");
+        if (process.env.CPU) await capture("software");
+        await checkText(".counter", /^12$/);
+        await clickAction("room");
+        await checkText(".room-info", /31 × 18 × 3 cm/);
+        await capture("finder");
+        await clickAction("gap");
+        await clickAction("measure");
+        await fillField("w", "65");
+        await checkText("#fit", /No clear/);
+        await fillField("w", "8");
+        await submitForm();
+        await clickAction("place");
+        await checkText(".counter", /13/);
+        await clickAction("undo");
+        await clickAction("room");
+        await clickAction("try", "tablet");
+        await clickAction("place");
+        await checkText(".counter", /13/);
+        await clickAction("undo");
         console.log("PASS room finder, custom test, one-click add and undo");
-        await click("mode", "apart");
-        await shot("apart");
-        await click("mode", "top");
-        await shot("top");
-        const bounds = await loc("#viewport canvas").boundingBox();
-        await p.mouse.click(bounds.x + bounds.width * 0.29, bounds.y + bounds.height * 0.31);
-        await check("#focusCard", /Crewneck sweater/);
-        await click("deselect");
-        await click("mode", "packed");
-        await p.waitForTimeout(550);
-        const box = await loc("#viewport canvas").boundingBox();
-        await p.mouse.move(box.x + 0.56 * box.width, box.y + box.height * 0.55);
-        await p.mouse.down();
-        await p.mouse.move(box.x + 0.75 * box.width, box.y + 0.61 * box.height, { steps: 5 });
-        await p.mouse.up();
-        await click("reset");
-        await click("in");
-        await check("#percent", /115/);
-        await click("normal");
-        await click("expand");
-        assert.equal(await loc("aside").isVisible(), false);
-        await p.keyboard.press("Escape");
-        await p.getByRole("button", { name: "Locate Jeans" }).click();
-        await check("#focusCard", /Lift Crewneck sweater/);
-        await shot("reach");
-        await click("access");
-        await check(".dbody", /Crewneck sweater/);
-        await click("close");
-        await click("pin");
-        await check("#focusCard", /Reachable/);
-        await click("deselect");
-        await click("undo");
-        await click("redo");
-        await click("undo");
-        await click("guide");
-        await shot("step");
-        await click("next");
-        await check(".step-index", /Step 2/);
-        await p.reload();
-        await check(".panel-foot", /Resume/);
-        await click("guide");
-        for (let i = 1; i < 12; i++) await click("next");
-        await check(".panel-head", /All packed/);
-        await click("restart");
-        await click("exit");
+        await clickAction("mode", "apart");
+        await capture("apart");
+        await clickAction("mode", "top");
+        await capture("top");
+        const canvasBounds = await locator("#viewport canvas").boundingBox();
+        await page.mouse.click(
+            canvasBounds.x + canvasBounds.width * 0.29,
+            canvasBounds.y + canvasBounds.height * 0.31,
+        );
+        await checkText("#focusCard", /Crewneck sweater/);
+        await clickAction("deselect");
+        await clickAction("mode", "packed");
+        await page.waitForTimeout(550);
+        const dragBounds = await locator("#viewport canvas").boundingBox();
+        await page.mouse.move(
+            dragBounds.x + 0.56 * dragBounds.width,
+            dragBounds.y + dragBounds.height * 0.55,
+        );
+        await page.mouse.down();
+        await page.mouse.move(
+            dragBounds.x + 0.75 * dragBounds.width,
+            dragBounds.y + 0.61 * dragBounds.height,
+            {
+                steps: 5,
+            },
+        );
+        await page.mouse.up();
+        await clickAction("reset");
+        await clickAction("in");
+        await checkText("#percent", /115/);
+        await clickAction("normal");
+        await clickAction("expand");
+        assert.equal(await locator("aside").isVisible(), false);
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Locate Jeans" }).click();
+        await checkText("#focusCard", /Lift Crewneck sweater/);
+        await capture("reach");
+        await clickAction("access");
+        await checkText(".dbody", /Crewneck sweater/);
+        await clickAction("close");
+        await clickAction("pin");
+        await checkText("#focusCard", /Reachable/);
+        await clickAction("deselect");
+        await clickAction("undo");
+        await clickAction("redo");
+        await clickAction("undo");
+        await clickAction("guide");
+        await capture("step");
+        await clickAction("next");
+        await checkText(".step-index", /Step 2/);
+        await page.reload();
+        await checkText(".panel-foot", /Resume/);
+        await clickAction("guide");
+        for (let stepIndex = 1; stepIndex < 12; stepIndex++) await clickAction("next");
+        await checkText(".panel-head", /All packed/);
+        await clickAction("restart");
+        await clickAction("exit");
         console.log("PASS 3D views, interaction, retrieval and full guided packing");
-        await click("add");
-        await shot("catalog");
-        await loc("#query").fill("laptop");
-        await click("pick", "laptop");
-        await field("kg", "2.3");
-        await p.waitForTimeout(170);
-        await check("#fit", /over limit/);
-        await submit();
-        await check(".issue", /over limit/);
-        await click("issues");
-        await click("compare");
-        await shot("compare");
-        await click("preset", "3");
-        await submit();
-        await check("#caseName", /Large/);
-        await p.getByRole("button", { name: "Edit Laptop" }).click();
-        await click("remove");
-        await check(".counter", /^12$/);
-        await click("plans");
-        await click("create");
-        await field("name", "Gear & <notes>");
-        await submit();
-        await check(".empty", /empty/);
-        await click("add");
-        await click("pick", "custom");
-        await field("name", "Lens");
-        await field("w", "11");
-        await field("qty", "2");
-        await submit();
-        await click("inc");
-        await check(".counter", /3/);
-        await click("dec");
-        await check(".counter", /2/);
-        await click("plans");
-        await click("rename");
-        await field("name", "Photo trip");
-        await submit();
-        await check("#planName", /Photo trip/);
-        await click("plans");
-        await click("duplicate");
-        await submit();
-        await click("plans");
-        await click("delete");
-        await click("confirm");
-        await check("#planName", /^Photo trip$/);
+        await clickAction("add");
+        await capture("catalog");
+        await locator("#query").fill("laptop");
+        await clickAction("pick", "laptop");
+        await fillField("kg", "2.3");
+        await page.waitForTimeout(170);
+        await checkText("#fit", /over limit/);
+        await submitForm();
+        await checkText(".issue", /over limit/);
+        await clickAction("issues");
+        await clickAction("compare");
+        await capture("compare");
+        await clickAction("preset", "3");
+        await submitForm();
+        await checkText("#caseName", /Large/);
+        await page.getByRole("button", { name: "Edit Laptop" }).click();
+        await clickAction("remove");
+        await checkText(".counter", /^12$/);
+        await clickAction("plans");
+        await clickAction("create");
+        await fillField("name", "Gear & <notes>");
+        await submitForm();
+        await checkText(".empty", /empty/);
+        await clickAction("add");
+        await clickAction("pick", "custom");
+        await fillField("name", "Lens");
+        await fillField("w", "11");
+        await fillField("qty", "2");
+        await submitForm();
+        await clickAction("inc");
+        await checkText(".counter", /3/);
+        await clickAction("dec");
+        await checkText(".counter", /2/);
+        await clickAction("plans");
+        await clickAction("rename");
+        await fillField("name", "Photo trip");
+        await submitForm();
+        await checkText("#planName", /Photo trip/);
+        await clickAction("plans");
+        await clickAction("duplicate");
+        await submitForm();
+        await clickAction("plans");
+        await clickAction("delete");
+        await clickAction("confirm");
+        await checkText("#planName", /^Photo trip$/);
         console.log("PASS live fit, item and bag editing, multiple plans");
-        for (const ext of ["txt", "png", "json"]) {
-            await click("export");
-            const wait = p.waitForEvent("download");
-            await click(ext);
-            const file = await wait;
-            const copy = resolve(dir, "export." + ext);
-            await file.saveAs(copy);
-            assert(fs.statSync(copy).size > 100);
+        for (const extension of ["txt", "png", "json"]) {
+            await clickAction("export");
+            const downloadWait = page.waitForEvent("download");
+            await clickAction(extension);
+            const download = await downloadWait;
+            const savedCopy = resolve(captureDirectory, "export." + extension);
+            await download.saveAs(savedCopy);
+            assert(fs.statSync(savedCopy).size > 100);
         }
-        await loc("#import").setInputFiles(resolve(dir, "export.json"));
-        await p.waitForTimeout(300);
-        await check("#planName", /imported/);
-        await p.evaluate(
+        await locator("#import").setInputFiles(resolve(captureDirectory, "export.json"));
+        await page.waitForTimeout(300);
+        await checkText("#planName", /imported/);
+        await page.evaluate(
             () =>
                 (window.print = () => {
                     window.printed = true;
                 }),
         );
-        await click("export");
-        await click("print");
-        await p.waitForFunction(() => window.printed);
-        await check("#printing", /Lens/);
+        await clickAction("export");
+        await clickAction("print");
+        await page.waitForFunction(() => window.printed);
+        await checkText("#printing", /Lens/);
         console.log("PASS PNG, list, plan, import and print content");
-        await p.evaluate(() => localStorage.clear());
-        await p.setViewportSize({ width: 390, height: 844 });
-        await p.reload();
-        await p.waitForSelector(".row");
-        await click("select");
-        await shot("phone-selected");
-        await click("deselect");
-        await click("add");
-        await click("pick", "power");
-        await shot("phone-edit");
-        await submit();
-        await click("undo");
-        await click("guide");
-        await click("next");
-        await shot("phone-step");
-        await click("exit");
+        await page.evaluate(() => localStorage.clear());
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.reload();
+        await page.waitForSelector(".row");
+        await clickAction("select");
+        await capture("phone-selected");
+        await clickAction("deselect");
+        await clickAction("add");
+        await clickAction("pick", "power");
+        await capture("phone-edit");
+        await submitForm();
+        await clickAction("undo");
+        await clickAction("guide");
+        await clickAction("next");
+        await capture("phone-step");
+        await clickAction("exit");
         for (const [width, height] of [
             [320, 660],
             [744, 1100],
@@ -211,25 +229,25 @@ const file = pathToFileURL(resolve(process.env.APP_HTML || "dist/index.html")).h
             [1366, 768],
             [1920, 1080],
         ]) {
-            await p.setViewportSize({ width, height });
-            await p.waitForTimeout(200);
-            const over = await p.evaluate(() => [
+            await page.setViewportSize({ width, height });
+            await page.waitForTimeout(200);
+            const overflow = await page.evaluate(() => [
                 document.documentElement.scrollWidth - innerWidth,
                 document.documentElement.scrollHeight - innerHeight,
                 document.querySelector(".rows").scrollWidth -
                     document.querySelector(".rows").clientWidth,
             ]);
             assert(
-                over.every((x) => x <= 1),
-                [width, height, over].join(" "),
+                overflow.every((amount) => amount <= 1),
+                [width, height, overflow].join(" "),
             );
         }
-        assert.deepEqual(errors, []);
-        assert.deepEqual(external, []);
+        assert.deepEqual(pageErrors, []);
+        assert.deepEqual(externalRequests, []);
         console.log("PASS mobile controls, viewport sweep and JS errors");
-    } catch (e) {
-        await shot("error");
-        console.error(e.stack);
+    } catch (error) {
+        await capture("error");
+        console.error(error.stack);
         process.exitCode = 1;
     } finally {
         await browser.close();

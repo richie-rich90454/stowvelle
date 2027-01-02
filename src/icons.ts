@@ -1,4 +1,6 @@
-const paths = {
+export type IconName = keyof typeof iconPaths;
+
+const iconPaths = {
     room: '<path d="M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4m0 6v4q0 2-2 2h-4m-6 0H5q-2 0-2-2v-4M8 12h8m-4-4v8"/>',
     folder: '<path d="M3 7V5a1.7 1.7 0 0 1 1.7-1.7h4.4l2.6 2.8h7.6A1.7 1.7 0 0 1 21 7.8v10.4a1.7 1.7 0 0 1-1.7 1.7H4.7A1.7 1.7 0 0 1 3 18.2z"/><path d="M3 9.5h18"/>',
     chevron: '<path d="m6 9 6 6 6-6"/>',
@@ -33,7 +35,11 @@ const paths = {
     image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.7"/><path d="M5 20 15 11l6 6"/>',
     print: '<path d="M7 8V3h10v5M7 17H3V8h18v9h-4m-10-3h10v7H7zM17 11h.5"/>',
     download: '<path d="M12 3v12m-5-5 5 5 5-5m-13 6v4h16v-4"/>',
-};
-export function icon(id, n = 20) {
-    return `<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${paths[id] || ""}</svg>`;
+} as const;
+
+export function renderIcon(name: string, size = 20): string {
+    const drawing = Object.prototype.hasOwnProperty.call(iconPaths, name)
+        ? iconPaths[name as IconName]
+        : "";
+    return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${drawing}</svg>`;
 }
