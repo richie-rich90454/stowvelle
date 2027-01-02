@@ -27,7 +27,7 @@ The search is heuristic. An item outside the bag means no suitable placement was
 
 ## Build and test
 
-Use Node.js 22 or newer and npm. Run `npm install`, `npm test` and `npm run build`. The resulting single HTML file is in `dist/`. The geometry tests can also run directly with `node --test tests/packing.test.mjs`, without any third-party modules.
+Use Node.js 22 or newer and npm. Run `npm install`, `npm test` and `npm run build`. The build checks TypeScript types before producing the single HTML file in `dist/`. Run `npm run typecheck` to check types on their own. The geometry tests can also run directly with `node --test tests/packing.test.ts`, without any build step or third-party modules.
 
 For the optional browser test install Playwright with `npm install --no-save playwright` and use an installed Chrome. Run `npm run qa`. Set the environment variable `CPU` to `1` to exercise the software renderer. The optional `APP_HTML` variable selects an alternate built file. Browser captures are local test output under `.temp/`.
 
@@ -35,12 +35,13 @@ For the optional browser test install Playwright with `npm install --no-save pla
 
 | File | Role |
 | --- | --- |
-| `src/packing.js` | Presets, validation, placement, clearance and retrieval |
-| `src/models.js` | Geometry, materials, printed details and procedural fabrics |
-| `src/studio.js` | Camera, lighting, depth shading, thumbnails, picking and motion |
-| `src/software.js` | CPU triangle rasterizer with a depth buffer for browsers without WebGL 2 |
-| `src/main.js` | Planner, dialogs, history, local storage, export and import |
-| `src/document.html`, `src/icons.js`, `src/theme.css` | Responsive interface and artwork |
-| `vite.config.js` | Single-file Vite bundle with third-party notices |
+| `src/types.ts` | Shared TypeScript domain types |
+| `src/packing.ts`, `src/packing/` | Presets, validation, placement, clearance and retrieval |
+| `src/webgl/` | WebGL 2 renderer, depth postprocess, studio helpers and Three.js models |
+| `src/studio.ts` | Camera, thumbnails, picking, input and motion |
+| `src/software.ts` | CPU triangle rasterizer with a depth buffer for browsers without WebGL 2 |
+| `src/main.ts`, `src/app/` | Planner, dialogs, history, local storage, export and import |
+| `src/document.html`, `src/icons.ts`, `src/theme.css`, `src/theme/` | Responsive interface and artwork |
+| `vite.config.js`, `tsconfig.json`, `.github/workflows/deploy.yml` | Single-file Vite bundle, TypeScript settings and GitHub Pages deployment |
 
 Stowvelle is copyright 2027 richie-rich90454 and distributed under the Apache License 2.0; see `LICENSE`. Three.js is distributed under the MIT license and Noto Sans under the SIL Open Font License. The complete notices are included in the built HTML.
